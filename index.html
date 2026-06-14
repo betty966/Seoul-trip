@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://via.placeholder.com/150/ffb3c1/ffffff?text=Seoul">
+    <title>首爾隨身旅遊助手 v6</title>
+
+    <style>
+        :root {
+            --primary-color: #ff758f;
+            --primary-light: #ffb3c1;
+            --primary-dark: #c9184a;
+            --bg-color: #fff0f3;
+            --card-bg: #ffffff;
+            --text-color: #4a4a4a;
+            --accent-color: #ff4d6d;
+        }
+        body {
+            font-family: 'PingFang TC', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-bottom: 70px; 
+            box-sizing: border-box;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 20px 0 15px 0;
+            box-shadow: 0 4px 15px rgba(255, 117, 143, 0.2);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+        header h1 { margin: 0; font-size: 22px; font-weight: bold; letter-spacing: 1px;}
+        
+        .dashboard-info {
+            font-size: 13px;
+            margin-top: 6px;
+            opacity: 0.95;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-weight: bold;
+        }
+        #tripStatusBanner {
+            background-color: rgba(255, 255, 255, 0.25);
+            padding: 2px 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 450px;
+            margin-top: 15px;
+            display: none; 
+        }
+        .active-tab { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 12px rgba(255, 141, 161, 0.1);
+            border: 1px solid rgba(255, 179, 193, 0.2);
+        }
+        .card h2 { margin-top: 0; font-size: 16px; color: var(--primary-dark); display: flex; align-items: center; gap: 8px;}
+
+        .weather-detail-card {
+            background: linear-gradient(135deg, #ffffff, #fff5f6);
+            border: 1px solid var(--primary-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid var(--primary-light);
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 14px;
+            background-color: #fffafb;
+            color: var(--text-color);
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(255, 117, 143, 0.3);
+        }
+        textarea { height: 240px; resize: none; font-family: monospace; line-height: 1.6; }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 15px;
+            box-shadow: 0 4px 10px rgba(255, 117, 143, 0.3);
+            transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.97); }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 600px;
+            height: 65px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -4px 15px rgba(255, 117, 143, 0.1);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 100;
+        }
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: #a3a3a3;
+            cursor: pointer;
+            padding: 8px 0;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .nav-item.active { color: var(--primary-dark); transform: translateY(-2px); }
+        .nav-icon { font-size: 20px; margin-bottom: 2px; display: block;}
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed rgba(255, 179, 193, 0.3);
+        }
+        .list-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+            background: #fff0f3;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #fff5f6, #ffe3e8);
+            border: 1px solid var(--primary-light);
+        }
+        .summary-row { display: flex; justify-content: space-between; font-size: 14px; margin: 6px 0; font-weight: bold;}
+        
+        .exp-tag {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            color: white;
+            margin-left: 5px;
+            font-weight: normal;
+        }
+
+        .rate-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .rate-arrow { font-size: 20px; color: var(--primary-color); }
+
+        /* 卡片管理小標籤 */
+        .card-manage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff5f6;
+            padding: 6px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        .del-card-btn {
+            background: none;
+            border: none;
+            color: #ff4d6d;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 20px 0 15px 0;
+            box-shadow: 0 4px 15px rgba(255, 117, 143, 0.2);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }>
+        <h1 id="headerTitle">首爾行程規劃</h1>
+        <div class="dashboard-info">
+            <div style="display: flex; gap: 12px;">
+                <span id="liveDate">--月--日 (--)</span>
+                <span id="quickWeather">🌡️ 天氣載入中...</span>
+            </div>
+            <div id="tripStatusBanner">計算行程狀態中...</div>
+        </div>
+    </header>
+
+    <div id="tab-itinerary" class="container active-tab">
+        <div class="card weather-detail-card">
+            <div>
+                <h3 style="margin:0 0 5px 0; font-size:15px; color:var(--primary-dark);">首爾即時氣象資訊</h3>
+                <div id="weatherStatus" style="font-size:13px; color:#666;">正在連線至首爾氣象測站...</div>
+            </div>
+            <div id="weatherIcon" style="font-size:36px; padding-right:5px;">🇰🇷</div>
+        </div>
+
+        <div class="card">
+            <h2>🌸 7/4 - 7/11 行程表變更</h2>
+            <textarea id="itineraryInput" placeholder="在此輸入您的精采行程..."></textarea>
+            <button class="btn" onclick="saveItinerary()">儲存行程變更</button>
+        </div>
+    </div>
+
+    <div id="tab-restaurants" class="container">
+        <div class="card">
+            <h2>✨ 新增口袋名單餐廳</h2>
+            <input type="text" id="restName" placeholder="餐廳名稱">
+            <input type="url" id="restUrl" placeholder="Naver Map 或地圖網址">
+            <button class="btn" onclick="addRestaurant()">新增至清單</button>
+        </div>
+        <div class="card">
+            <h2>🍰 我的首爾美食名單</h2>
+            <div id="restaurantList"></div>
+        </div>
+    </div>
+
+    <div id="tab-accounting" class="container">
+        <div class="card summary-box">
+            <h2>💰 韓國行消費總計</h2>
+            <div id="dynamicCardSums">
+                </div>
+            <hr style="border: 0; border-top: 1px solid var(--primary-light); margin: 10px 0;">
+            <div class="summary-row" style="color:var(--primary-dark); font-size: 16px;"><span>估計總花費 (台幣):</span><span id="sumTwdTotal">NT$ 0</span></div>
+        </div>
+
+        <div class="card">
+            <h2>✍ 記下一筆消費 (韓元)</h2>
+            <input type="text" id="expTitle" placeholder="消費項目 (如：明洞一隻雞)">
+            <input type="number" id="expAmount" placeholder="輸入韓元金額 ₩" oninput="calculateLiveTwd()">
+            <div id="liveTwdNotice" style="font-size: 12px; color: #888; margin: -5px 0 10px 2px; display:none;"></div>
+            
+            <span style="font-size:12px; color:#888;">選擇支付卡片/方式：</span>
+            <select id="expType">
+                </select>
+            
+            <button class="btn" onclick="addExpense()">確認記帳</button>
+        </div>
+
+        <div class="card" style="border: 1px dashed var(--primary-color);">
+            <h2 style="font-size:14px; color:var(--primary-dark);">⚙️ 管理我的支付卡片</h2>
+            <div id="manageCardList" style="margin-bottom: 10px;"></div>
+            <div style="display:flex; gap:8px; margin-top:5px;">
+                <input type="text" id="newCardName" placeholder="新增卡片名稱 (如：氣候卡)" style="margin:0; padding:8px; font-size:13px;">
+                <button class="btn" onclick="addNewCardType()" style="width:auto; padding:0 15px; font-size:13px; border-radius:12px;">新增</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📜 消費明細清單</h2>
+            <div id="expenseList"></div>
+            <button class="btn" style="background: #6c757d; margin-top:15px; font-size:12px; padding:8px;" onclick="clearExpenses()">清空所有帳目</button>
+        </div>
+    </div>
+
+    <div id="tab-exchange" class="container">
+        <div class="card">
+            <h2>⚙ 設定旅行匯率</h2>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-weight:bold; width:90px;">1 韓元 ₩ =</span>
+                <input type="number" id="customRate" value="0.024" step="0.0001" style="margin:0;" oninput="saveRate()">
+                <span style="font-weight:bold;">台幣 NT$</span>
+            </div>
+            <p style="font-size:11px; color:#b5b5b5; margin-top:5px;">(預設為 0.024，即 10,000 韓元約等於 240 元台幣)</p>
+        </div>
+
+        <div class="card">
+            <h2>💱 隨時匯率換算機</h2>
+            <div class="rate-box">
+                <div style="flex:1;">
+                    <span style="font-size:12px; color:#888;">韓元 ₩</span>
+                    <input type="number" id="calcKrw" placeholder="輸入韓元" oninput="convertCurrency('KRW')">
+                </div>
+                <div class="rate-arrow">⇄</div>
+                <div style="flex:1;">
+                    <span style="font-size:12px; color:#888;">台幣 NT$</span>
+                    <input type="number" id="calcTwd" placeholder="輸入台幣" oninput="convertCurrency('TWD')">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="switchTab('itinerary', '首爾行程規劃', this)"><span class="nav-icon">🗺</span>行程</div>
+        <div class="nav-item" onclick="switchTab('restaurants', '首爾美食導門', this)"><span class="nav-icon">🍖</span>餐廳</div>
+        <div class="nav-item" onclick="switchTab('accounting', '旅遊隨身記帳', this)"><span class="nav-icon">💰</span>記帳</div>
+        <div class="nav-item" onclick="switchTab('exchange', '即時匯率換算', this)"><span class="nav-icon">💱</span>匯率</div>
+    </div>
+
+    <script>
+        function switchTab(tabName, title, navElement) {
+            document.querySelectorAll('.container').forEach(c => c.classList.remove('active-tab'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active-tab');
+            navElement.classList.add('active');
+            document.getElementById('headerTitle').innerText = title;
+            
+            if(tabName === 'accounting') { 
+                renderCardSystem();
+                renderExpenses(); 
+            }
+        }
+
+        function updateLiveDateAndCountdown() {
+            const now = new Date();
+            const month = now.getMonth() + 1;
+            const date = now.getDate();
+            const dayNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const dayName = dayNames[now.getDay()];
+            
+            document.getElementById('liveDate').innerText = `${month}月${date}日 (${dayName})`;
+
+            const tripStart = new Date('2026-07-04T00:00:00');
+            const tripEnd = new Date('2026-07-11T23:59:59');
+            
+            const todayDateOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const startDateOnly = new Date(tripStart.getFullYear(), tripStart.getMonth(), tripStart.getDate());
+            
+            const timeDiff = startDateOnly - todayDateOnly;
+            const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+            
+            const banner = document.getElementById('tripStatusBanner');
+            
+            if (now >= tripStart && now <= tripEnd) {
+                const currentDay = Math.floor((now - tripStart) / (1000 * 60 * 60 * 24)) + 1;
+                banner.innerText = `🎉 首爾歡樂旅途中！今天第 ${currentDay} 天 🇰🇷`;
+                banner.style.backgroundColor = '#c9184a';
+            } else if (daysLeft > 0) {
+                banner.innerText = `✈️ 距離 7/4 首爾行還有 ${daysLeft} 天！加油！`;
+            } else {
+                banner.innerText = `🌸 7/4 - 7/11 首爾美好回憶珍藏中 💖`;
+            }
+        }
+
+        async function fetchSeoulWeather() {
+            const url = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,relative_humidity_2m,rain,weather_code&timezone=Asia%2FSeoul';
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const temp = Math.round(data.current.temperature_2m);
+                const weatherCode = data.current.weather_code;
+                const isRaining = data.current.rain > 0;
+                
+                let weatherText = "晴朗舒適"; let icon = "☀️";
+                if (weatherCode === 0) { weatherText = "晴空萬里"; icon = "☀️"; }
+                else if ([1, 2, 3].includes(weatherCode)) { weatherText = "多雲/陰天"; icon = "⛅"; }
+                else if ([51, 53, 55, 61, 63, 65, 80, 81].includes(weatherCode)) { weatherText = "正在下雨"; icon = "🌧️"; }
+                else if ([71, 73, 75, 77, 85, 86].includes(weatherCode)) { weatherText = "正在下雪"; icon = "❄️"; }
+                else if ([95, 96, 99].includes(weatherCode)) { weatherText = "雷陣雨"; icon = "⛈️"; }
+
+                if(isRaining) { weatherText = "有雨天氣"; icon = "🌧️"; }
+                document.getElementById('quickWeather').innerText = `${icon} ${temp}°C`;
+                document.getElementById('weatherStatus').innerHTML = `
+                    現時溫度：<strong>${temp} °C</strong><br>
+                    天氣狀況：<strong>${weatherText}</strong><br>
+                    降雨提醒：${isRaining ? '<span style="color:#ff4d6d;font-weight:bold;">⚠️ 目前正在下雨，出門記得帶傘！</span>' : '✅ 目前沒有降雨狀況'}
+                `;
+                document.getElementById('weatherIcon').innerText = icon;
+            } catch (error) {
+                document.getElementById('quickWeather').innerText = "🌡️ 失敗";
+                document.getElementById('weatherStatus').innerText = "暫時無法取得即時天氣資料。";
+            }
+        }
+
+        function saveItinerary() {
+            localStorage.setItem('seoul_itin_v6', document.getElementById('itineraryInput').value);
+            alert('🌸 行程已成功儲存！');
+        }
+        function loadItinerary() {
+            const defaultTemplate = `7/4 (六) Day 1：抵達仁川機場 → \n\n7/5 (日) Day 2：\n\n7/6 (一) Day 3：\n\n7/7 (二) Day 4：\n\n7/8 (三) Day 5：\n\n7/9 (四) Day 6：\n\n7/10 (五) Day 7：\n\n7/11 (六) Day 8：歸賦回台 →`;
+            document.getElementById('itineraryInput').value = localStorage.getItem('seoul_itin_v6') || defaultTemplate;
+        }
+
+        function addRestaurant() {
+            const name = document.getElementById('restName').value;
+            const url = document.getElementById('restUrl').value;
+            if(!name || !url) { alert('請輸入有名稱與網址喔！'); return; }
+            let list = JSON.parse(localStorage.getItem('seoul_rest_v6')) || [];
+            list.push({name, url});
+            localStorage.setItem('seoul_rest_v6', JSON.stringify(list));
+            document.getElementById('restName').value = '';
+            document.getElementById('restUrl').value = '';
+            renderRestaurants();
+        }
+        function renderRestaurants() {
+            const list = JSON.parse(localStorage.getItem('seoul_rest_v6')) || [];
+            const container = document.getElementById('restaurantList');
+            container.innerHTML = list.length === 0 ? '<p style="color:#bfbfbf; font-size:12px; text-align:center;">尚未加入任何口袋名單 🍓</p>' : '';
+            list.forEach(item => {
+                container.innerHTML += `<div class="list-item"><span>${item.name}</span><a href="${item.url}" target="_blank" class="list-link">導航 ↗</a></div>`;
+            });
+        }
+
+        // ================= 🆕 全新：自訂動態卡片系統邏輯 =================
+        const defaultCards = [
+            { name: '💵 韓幣現金', color: '#d63384' },
+            { name: '💳 中信 LINE Pay 卡', color: '#0d6efd' },
+            { name: '🚌 T-money卡', color: '#198754' },
+            { name: '🎫 氣候卡', color: '#fd7e14' } // 預設幫你加上氣候卡！
+        ];
+
+        function getCardTypes() {
+            return JSON.parse(localStorage.getItem('seoul_card_types_v6')) || defaultCards;
+        }
+
+        function addNewCardType() {
+            const name = document.getElementById('newCardName').value.trim();
+            if(!name) { alert('請輸入卡片名稱！'); return; }
+            
+            let currentCards = getCardTypes();
+            // 隨機選一個好看的顏色標籤
+            const colors = ['#d63384', '#0d6efd', '#198754', '#fd7e14', '#6f42c1', '#20c997', '#adb5bd'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            currentCards.push({ name: name, color: randomColor });
+            localStorage.setItem('seoul_card_types_v6', JSON.stringify(currentCards));
+            document.getElementById('newCardName').value = '';
+            
+            renderCardSystem();
+            renderExpenses(); // 重新整理下拉選單和統計
+        }
+
+        function deleteCardType(index) {
+            let currentCards = getCardTypes();
+            if(confirm(`確定要刪除「${currentCards[index].name}」這張卡片嗎？（原本已記在此卡上的帳目金額仍會保留計算）`)) {
+                currentCards.splice(index, 1);
+                localStorage.setItem('seoul_card_types_v6', JSON.stringify(currentCards));
+                renderCardSystem();
+                renderExpenses();
+            }
+        }
+
+        function renderCardSystem() {
+            const cards = getCardTypes();
+            
+            // 1. 更新記帳用的下拉選單 (Select)
+            const selectHtml = document.getElementById('expType');
+            const savedSelectedValue = selectHtml.value; // 記住使用者本來選哪張
+            selectHtml.innerHTML = '';
+            cards.forEach(card => {
+                selectHtml.innerHTML += `<option value="${card.name}">${card.name}</option>`;
+            });
+            if(savedSelectedValue) selectHtml.value = savedSelectedValue;
+
+            // 2. 更新管理列表
+            const manageList = document.getElementById('manageCardList');
+            manageList.innerHTML = '';
+            cards.forEach((card, index) => {
+                manageList.innerHTML += `
+                    <div class="card-manage-item">
+                        <span><span style="color:${card.color}; font-weight:bold;">●</span> ${card.name}</span>
+                        <button class="del-card-btn" onclick="deleteCardType(${index})">✕ 刪除</button>
+                    </div>
+                `;
+            });
+        }
+
+        // ================= 匯率與記帳運算邏輯 =================
+        function getRate() {
+            return parseFloat(localStorage.getItem('seoul_rate_v6')) || 0.024;
+        }
+        function saveRate() {
+            localStorage.setItem('seoul_rate_v6', parseFloat(document.getElementById('customRate').value) || 0.024);
+            calculateLiveTwd();
+        }
+        function convertCurrency(type) {
+            const rate = getRate();
+            const kInput = document.getElementById('calcKrw');
+            const tInput = document.getElementById('calcTwd');
+            if(type === 'KRW') {
+                const krw = parseFloat(kInput.value);
+                tInput.value = isNaN(krw) ? '' : Math.round(krw * rate);
+            } else {
+                const twd = parseFloat(tInput.value);
+                kInput.value = isNaN(twd) ? '' : Math.round(twd / rate);
+            }
+        }
+
+        function calculateLiveTwd() {
+            const amt = parseFloat(document.getElementById('expAmount').value);
+            const notice = document.getElementById('liveTwdNotice');
+            if(isNaN(amt) || amt <= 0) { notice.style.display = 'none'; return; }
+            notice.style.display = 'block';
+            notice.innerText = `約等於台幣 NT$ ${Math.round(amt * getRate()).toLocaleString()} 元`;
+        }
+
+        function addExpense() {
+            const title = document.getElementById('expTitle').value;
+            const amount = parseFloat(document.getElementById('expAmount').value);
+            const type = document.getElementById('expType').value; // 這裏拿到的是卡片名稱
+            if(!title || isNaN(amount)) { alert('請填寫完整項目與金額！'); return; }
+
+            let list = JSON.parse(localStorage.getItem('seoul_exp_v6')) || [];
+            list.push({title, amount, type, rateAtTime: getRate()});
+            localStorage.setItem('seoul_exp_v6', JSON.stringify(list));
+
+            document.getElementById('expTitle').value = '';
+            document.getElementById('expAmount').value = '';
+            document.getElementById('liveTwdNotice').style.display = 'none';
+            renderExpenses();
+        }
+
+        function renderExpenses() {
+            const list = JSON.parse(localStorage.getItem('seoul_exp_v6')) || [];
+            const cards = getCardTypes();
+            const container = document.getElementById('expenseList');
+            container.innerHTML = list.length === 0 ? '<p style="color:#bfbfbf; font-size:12px; text-align:center;">尚無任何花費紀錄 💳</p>' : '';
+
+            // 動態初始化每張卡片的加總物件
+            let cardSums = {};
+            cards.forEach(card => {
+                cardSums[card.name] = 0;
+            });
+
+            let totalTwd = 0;
+
+            list.forEach(item => {
+                // 如果目前記帳的卡片存在於現有卡片名單，就加進去累加
+                if (cardSums[item.type] !== undefined) {
+                    cardSums[item.type] += item.amount;
+                } else {
+                    // 如果卡片後來被刪除了，自動建立一個臨時分類累加，確保金額不遺失
+                    if (!cardSums[item.type]) cardSums[item.type] = 0;
+                    cardSums[item.type] += item.amount;
+                }
+
+                // 尋找卡片顏色標籤
+                const foundCard = cards.find(c => c.name === item.type);
+                const tagColor = foundCard ? foundCard.color : '#6c757d';
+
+                const twdCost = Math.round(item.amount * (item.rateAtTime || 0.024));
+                totalTwd += twdCost;
+
+                container.innerHTML += `
+                    <div class="list-item">
+                        <div>
+                            <strong>${item.title}</strong>
+                            <span class="exp-tag" style="background:${tagColor}">${item.type}</span>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:bold;">${item.amount.toLocaleString()} ₩</div>
+                            <div style="font-size:11px; color:#999;">NT$ ${twdCost}</div>
+                        </div>
+                    </div>`;
+            });
+
+            // 動態渲染最上方的卡片加總看板
+            const sumContainer = document.getElementById('dynamicCardSums');
+            sumContainer.innerHTML = '';
+            
+            // 遍歷所有卡片（包含可能被刪除但仍有帳目的舊卡片名稱）
+            Object.keys(cardSums).forEach(cardName => {
+                const foundCard = cards.find(c => c.name === cardName);
+                const color = foundCard ? foundCard.color : '#6c757d';
+                
+                sumContainer.innerHTML += `
+                    <div class="summary-row" style="color:${color};">
+                        <span>${cardName}:</span>
+                        <span>${cardSums[cardName].toLocaleString()} ₩</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('sumTwdTotal').innerText = 'NT$ ' + totalTwd.toLocaleString();
+        }
+
+        function clearExpenses() {
+            if(confirm('確定要清空這趟旅程的所有花費統計嗎？')) {
+                localStorage.removeItem('seoul_exp_v6');
+                renderExpenses();
+            }
+        }
+
+        window.onload = function() {
+            document.getElementById('customRate').value = getRate();
+            updateLiveDateAndCountdown();
+            fetchSeoulWeather();
+            loadItinerary();
+            renderRestaurants();
+            renderCardSystem(); // 初始化載入動態卡片清單
+            renderExpenses();   // 算錢
+        }
+    </script>
+</body>
+</html>
